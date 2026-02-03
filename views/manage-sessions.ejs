@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Sessions</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .warning-box .icon {
+      font-size: 24px;
+    }
+
+    .warning-box .text {
+      color: #856404;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .session-list {
+      margin-bottom: 30px;
+    }
+
+    .session-list h3 {
+      color: #333;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .session-card {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .session-card:hover {
+      border-color: #667eea;
+      background: #f0f2ff;
+    }
+
+    .session-card.selected {
+      border-color: #667eea;
+      background: #e8ecff;
+    }
+
+    .session-card .radio {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .session-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .device-icon {
+      font-size: 28px;
+    }
+
+    .session-info {
+      flex: 1;
+    }
+
+    .session-info .primary {
+      font-weight: 600;
+      color: #333;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .session-info .secondary {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .badge-new {
+      background: #28a745;
+      color: white;
+    }
+
+    .badge-existing {
+      background: #6c757d;
+      color: white;
+    }
+
+    .session-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .session-detail {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .session-detail strong {
+      color: #333;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .no-sessions {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .no-sessions .icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h1>Session Limit Reached</h1>
+        <p>You've reached the maximum of 2 concurrent sessions</p>
+      </div>
+
+      <div class="warning-box">
+        <span class="icon">⚠️</span>
+        <span class="text">
+          <strong>Please select a session to logout</strong> before continuing with this new login, or cancel this attempt.
+        </span>
+      </div>
+
+      <form id="sessionForm" method="POST" action="/confirm-session">
+        <div class="session-list">
+          <h3>This New Login</h3>
+          <div class="session-card" style="border-color: #28a745; background: #e8f5e9;">
+            <div class="session-header">
+              <span class="device-icon">🔐</span>
+              <div class="session-info">
+                <div class="primary">Current Login Attempt <span class="badge badge-new">New Login</span></div>
+                <div class="secondary">This browser session</div>
+              </div>
+            </div>
+            <div class="session-details">
+              <div class="session-detail"><strong>IP:</strong> <%= pendingSession.ip || 'Unknown' %></div>
+              <div class="session-detail"><strong>Status:</strong> Pending</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" name="action" value="logout-all" class="btn btn-danger">
+            🚫 Logout All Other Sessions & Continue
+          </button>
+          <button type="submit" name="action" value="logout-current" class="btn btn-secondary">
+            ❌ Cancel This Login Attempt
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Get the pending session data from server-rendered variable
+    const pendingSession = <%- JSON.stringify(pendingSession) %>;
+
+    // Function to fetch existing sessions from the server
+    async function loadExistingSessions() {
+      try {
+        // We need to get the existing sessions from the user
+        const response = await fetch('/api/existing-sessions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ userId: pendingSession.userId })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          displayExistingSessions(data.sessions);
+        }
+      } catch (error) {
+        console.error('Error loading sessions:', error);
+      }
+    }
+
+    function displayExistingSessions(sessions) {
+      const sessionList = document.querySelector('.session-list');
+      const existingSection = document.createElement('div');
+      existingSection.innerHTML = '<h3>Existing Sessions</h3>';
+
+      if (!sessions || sessions.length === 0) {
+        existingSection.innerHTML += '<div class="no-sessions"><div class="icon">📭</div><p>No active sessions found</p></div>';
+      } else {
+        sessions.forEach((session, index) => {
+          const deviceIcon = getDeviceIcon(session.deviceInfo?.device);
+          const loginTime = formatDate(session.loginTime);
+          const lastSeen = formatDate(session.lastSeen);
+
+          const sessionCard = document.createElement('div');
+          sessionCard.className = 'session-card';
+          sessionCard.dataset.sessionId = session.sessionId;
+          sessionCard.innerHTML = `
+            <input type="radio" name="sessionToLogout" value="${session.sessionId}" class="radio" ${index === 0 ? 'checked' : ''}>
+            <div class="session-header">
+              <span class="device-icon">${deviceIcon}</span>
+              <div class="session-info">
+                <div class="primary">${session.deviceInfo?.browser || 'Unknown Browser'} <span class="badge badge-existing">Existing</span></div>
+                <div class="secondary">${session.deviceInfo?.os || 'Unknown OS'} • ${session.deviceInfo?.device || 'desktop'}</div>
+              </div>
+            </div>
+            <div class="session-details">
+              <div class="session-detail"><strong>IP:</strong> ${session.ip || 'Unknown'}</div>
+              <div class="session-detail"><strong>Login:</strong> ${loginTime}</div>
+              <div class="session-detail"><strong>Last Seen:</strong> ${lastSeen}</div>
+              <div class="session-detail"><strong>Session ID:</strong> ${session.sessionId.substring(0, 8)}...</div>
+            </div>
+          `;
+
+          // Add click handler for selecting the card
+          sessionCard.addEventListener('click', (e) => {
+            if (e.target.type !== 'radio') {
+              const radio = sessionCard.querySelector('.radio');
+              radio.checked = true;
+            }
+            updateSelectedCard();
+          });
+
+          existingSection.appendChild(sessionCard);
+        });
+
+        // Add logout selected button
+        const logoutSelectedBtn = document.createElement('button');
+        logoutSelectedBtn.type = 'submit';
+        logoutSelectedBtn.name = 'action';
+        logoutSelectedBtn.value = 'logout-specific';
+        logoutSelectedBtn.className = 'btn btn-primary';
+        logoutSelectedBtn.textContent = '✓ Logout Selected Session & Continue';
+        existingSection.appendChild(logoutSelectedBtn);
+      }
+
+      sessionList.appendChild(existingSection);
+    }
+
+    function getDeviceIcon(deviceType) {
+      switch (deviceType) {
+        case 'mobile': return '📱';
+        case 'tablet': return '📟';
+        default: return '💻';
+      }
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'Unknown';
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+      if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+      if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+      return date.toLocaleDateString();
+    }
+
+    function updateSelectedCard() {
+      document.querySelectorAll('.session-card').forEach(card => {
+        card.classList.remove('selected');
+        const radio = card.querySelector('.radio');
+        if (radio && radio.checked) {
+          card.classList.add('selected');
+        }
+      });
+    }
+
+    // Load existing sessions when page loads
+    loadExistingSessions();
+  </script>
+</body>
+</html>
